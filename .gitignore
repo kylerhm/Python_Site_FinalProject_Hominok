@@ -42,6 +42,7 @@ db.sqlite3-journal
 .vscode/
 .idea/
 .gigaide/
+.gigacode/
 *.swp
 *.swo
 *~

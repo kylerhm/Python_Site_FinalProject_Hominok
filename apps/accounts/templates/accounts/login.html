@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header text-center">
+                <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> Вход в систему</h4>
+            </div>
+            <div class="card-body">
+                <!-- Traditional Login Form -->
+                <form method="post" id="loginForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Логин</label>
+                        <input type="text" name="username" class="form-control" id="id_username" placeholder="Введите логин" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Пароль</label>
+                        <input type="password" name="password" class="form-control" id="id_password" placeholder="Введите пароль" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Войти
+                        </button>
+                    </div>
+                </form>
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <div class="text-center my-3">
+                    <hr style="max-width: 80%; margin: 0 auto;">
+                    <span class="text-muted" style="position: relative; top: -1.2rem; background: white; padding: 0 1rem;">или</span>
+                </div>
+
+                <!-- Yandex OAuth Button -->
+                <a href="{% provider_login_url 'yandex' process='login' next=request.build_absolute_uri %}" class="btn btn-yandex w-100 mb-3">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white" style="margin-right: 8px;">
+                        <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.535 17.25c-1.397 1.995-3.803 3-6.35 3-3.866 0-6.5-2.397-6.5-6.5 0-3.866 2.397-6.5 6.5-6.5 2.197 0 3.866.866 5.15 2.397l-1.735 1.735c-.648-.798-1.735-1.397-3.415-1.397-2.397 0-4.15 1.596-4.15 4.15 0 2.397 1.596 4.15 4.15 4.15 1.596 0 2.596-.648 3.415-1.735h-2.397v-2.397h6.5c.197.866.197 3.415.197 3.415z"/>
+                    </svg>
+                    Войти через Яндекс ID
+                </a>
+
+                <!-- Register Link -->
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-person-plus"></i> Зарегистрироваться по email
+                </a>
+            </div>
+            <div class="card-footer text-center">
+                <small class="text-muted">
+                    Войдя через Яндекс ID, вы соглашаетесь с условиями использования
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-yandex {
+    background: #FC3F1D;
+    color: white;
+    border: none;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.btn-yandex:hover {
+    background: #E63918;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(252, 63, 29, 0.3);
+}
+</style>
+{% endblock %}

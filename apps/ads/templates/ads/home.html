@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load breadcrumbs_tags %}
+
+{% block title %}Главная - Аренда одежды{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar Filters -->
+    <div class="col-md-3">
+        <div class="filter-sidebar mb-4">
+            <h5><i class="bi bi-funnel"></i> Фильтры</h5>
+            <hr style="border-color: var(--border);">
+            <form method="GET" action="{% url 'ads:home' %}">
+                <!-- Category Filter -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Категория</label>
+                    <select name="category" class="form-select">
+                        <option value="">Все категории</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.pk }}" {% if selected_category == cat.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Price Filter -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Цена (₽/день)</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="number" name="min_price" class="form-control" placeholder="От" value="{{ min_price|default:'' }}">
+                        </div>
+                        <div class="col-6">
+                            <input type="number" name="max_price" class="form-control" placeholder="До" value="{{ max_price|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Filter -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Местоположение</label>
+                    <input type="text" name="location" class="form-control" placeholder="Город" value="{{ selected_location|default:'' }}">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Применить
+                </button>
+                <a href="{% url 'ads:home' %}" class="btn btn-secondary w-100 mt-2">
+                    <i class="bi bi-arrow-clockwise"></i> Сбросить
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-md-9">
+        <!-- Search form -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0"><i class="bi bi-search" style="color: var(--primary);"></i> Поиск</h5>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'ads:create' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle"></i> Создать объявление
+                    </a>
+                    {% endif %}
+                </div>
+                <form method="GET" action="{% url 'ads:search' %}" class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" name="q" class="form-control" placeholder="Поиск по названию или описанию..." value="{{ query|default:'' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Найти
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Breadcrumbs -->
+        <div class="mb-3">
+            {% breadcrumbs "Главная" "/" %}
+        </div>
+
+        <!-- Ads list -->
+        {% if page_obj %}
+        <div class="row">
+            {% for ad in page_obj %}
+            <div class="col-md-4 mb-4">
+                {% include 'ads/ad_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-center mt-4">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Объявлений пока нет. <br>
+            {% if user.is_authenticated %}
+            <a href="{% url 'ads:create' %}" class="alert-link">Создайте первое объявление!</a>
+            {% else %}
+            <a href="{% url 'accounts:register' %}" class="alert-link">Зарегистрируйтесь</a> чтобы создать объявление.
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

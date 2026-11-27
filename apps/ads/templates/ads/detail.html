@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load breadcrumbs_tags %}
+
+{% block title %}{{ ad.title }} - Аренда одежды{% endblock %}
+
+{% block breadcrumbs %}
+{% breadcrumbs ad.title ad.get_absolute_url category=ad.category ad=ad %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Ad details -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            {% if ad.image %}
+            <div class="slider-container">
+                <img src="{{ ad.image.url }}" alt="{{ ad.title }}" id="mainImage">
+            </div>
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 300px;">
+                <i class="bi bi-image text-white" style="font-size: 4rem;"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h1 class="card-title">{{ ad.title }}</h1>
+                <div class="mb-3">
+                    <span class="badge bg-primary fs-6">{{ ad.price }} ₽/день</span>
+                    {% if ad.category %}
+                    <span class="badge bg-secondary">{{ ad.category.name }}</span>
+                    {% endif %}
+                </div>
+                <p class="card-text">{{ ad.description }}</p>
+                
+                <hr>
+                
+                <h5><i class="bi bi-geo-alt"></i> Местоположение</h5>
+                <p>{{ ad.location }}</p>
+                
+                <h5><i class="bi bi-person"></i> Контактная информация</h5>
+                <p>{{ ad.contact_info|default:"Свяжитесь через сайт" }}</p>
+                
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> Размещено: {{ ad.created_at|date:"d.m.Y H:i" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reviews section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-star"></i> Отзывы 
+                    {% if average_rating > 0 %}({{ average_rating|floatformat:1 }}/5, {{ rating_count }} шт.){% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if reviews %}
+                {% for review in reviews %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ review.author.username }}</strong>
+                        <small class="text-muted">{{ review.created_at|date:"d.m.Y" }}</small>
+                    </div>
+                    <div class="text-warning mb-1">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= review.rating %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p class="mb-0">{{ review.comment }}</p>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">Отзывов пока нет.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Информация об авторе</h5>
+                <p class="mb-1"><strong>{{ ad.owner.username }}</strong></p>
+                <small class="text-muted">На сайте с {{ ad.owner.date_joined|date:"m.Y" }}</small>
+            </div>
+        </div>
+        
+        {% if user.is_authenticated and user != ad.owner %}
+        <div class="card mb-3">
+            <div class="card-body">
+                {% if is_favorite %}
+                <a href="{% url 'ads:remove_from_favorites' ad.pk %}" class="btn btn-outline-danger w-100 mb-2">
+                    <i class="bi bi-heart-fill"></i> Удалить из избранного
+                </a>
+                {% else %}
+                <a href="{% url 'ads:add_to_favorites' ad.pk %}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-heart"></i> В избранное
+                </a>
+                {% endif %}
+                <a href="{% url 'reviews:create' ad.pk %}" class="btn btn-warning w-100">
+                    <i class="bi bi-star"></i> Написать отзыв
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if user.is_authenticated and user == ad.owner %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <a href="{% url 'ads:edit' ad.pk %}" class="btn btn-primary w-100 mb-2">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+                <a href="{% url 'ads:delete' ad.pk %}" class="btn btn-danger w-100">
+                    <i class="bi bi-trash"></i> Удалить
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Similar ads -->
+{% if similar_ads %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-collection"></i> Похожие объявления</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for similar in similar_ads %}
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    {% if similar.image %}
+                    <img src="{{ similar.image.url }}" class="card-img-top" alt="{{ similar.title }}" style="height: 120px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 120px;">
+                        <i class="bi bi-image text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body p-2">
+                        <p class="card-text small mb-1">{{ similar.title|truncatewords:3 }}</p>
+                        <p class="text-primary fw-bold small mb-1">{{ similar.price }} ₽</p>
+                        <a href="{% url 'ads:detail' similar.pk %}" class="btn btn-sm btn-outline-primary w-100">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<a href="{% url 'ads:home' %}" class="btn btn-secondary mt-4 mb-4">
+    <i class="bi bi-arrow-left"></i> Назад к списку
+</a>
+{% endblock %}

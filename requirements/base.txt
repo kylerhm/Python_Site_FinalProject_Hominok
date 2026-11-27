@@ -1,0 +1,7 @@
+# Base requirements
+Django==5.1.0
+psycopg[binary]==3.2.4
+Pillow==10.4.0
+gunicorn==21.2.0
+django-allauth==65.22.1
+requests==2.34.2

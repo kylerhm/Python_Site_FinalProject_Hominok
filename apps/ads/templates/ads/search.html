@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск объявлений{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-search"></i> Поиск объявлений</h1>
+</div>
+
+<!-- Search form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control" placeholder="Ключевые слова..." value="{{ query|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="location" class="form-control" placeholder="Местоположение" value="{{ location|default:'' }}">
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="min_price" class="form-control" placeholder="Мин. цена" value="{{ min_price|default:'' }}">
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="max_price" class="form-control" placeholder="Макс. цена" value="{{ max_price|default:'' }}">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results -->
+{% if ads %}
+<p class="text-muted">Найдено объявлений: {{ ads.count }}</p>
+<div class="row">
+    {% for ad in ads %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            {% if ad.image %}
+            <img src="{{ ad.image.url }}" class="card-img-top" alt="{{ ad.title }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="bi bi-image text-white" style="font-size: 3rem;"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ ad.title }}</h5>
+                <p class="card-text text-muted">{{ ad.description|truncatewords:15 }}</p>
+                <span class="badge bg-primary">{{ ad.price }} ₽/день</span>
+                <p class="card-text"><small class="text-muted"><i class="bi bi-geo-alt"></i> {{ ad.location }}</small></p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'ads:detail' ad.pk %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> Объявлений по заданным критериям не найдено.
+</div>
+{% endif %}
+
+<a href="{% url 'ads:home' %}" class="btn btn-secondary mb-4">
+    <i class="bi bi-arrow-left"></i> На главную
+</a>
+{% endblock %}
